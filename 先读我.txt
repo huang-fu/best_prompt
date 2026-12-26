@@ -1,0 +1,37 @@
+best_prompt  |  Windows 版 Codex
+
+发送命令时请单独发一条，使用一个半角反斜杠和英文括号。
+
+    \bp_begin()     开启当前会话
+    \bp_end()       关闭当前会话
+
+新会话默认关闭。开关按会话 ID 保存，恢复同一会话时沿用。重复开启或关闭不会反转状态。在正文中提到这些命令不会切换。请等当前轮结束后再发开关，尤其是有排队消息时。
+
+安装
+1. 完整解压，保留解压目录。需要 Windows、支持 Hooks 的 Codex 和 Python 3.11 或更高版本。安装不联网。
+2. 关闭 Codex 后双击 Install.cmd。重新启动 Codex，打开“设置 → Hooks”或在终端输入 /hooks。核对并信任指向 best_prompt\scripts\hook.py 的 UserPromptSubmit、PreToolUse、Stop 三项。未信任时 Codex 会跳过这些钩子。安装包不会自行授信。
+3. 要让已发送的用户消息本身带后缀，请用 best_prompt.cmd 启动 Codex 原生终端。在项目目录打开终端，运行解压目录里的 best_prompt.cmd 完整路径，即可使用该目录作为工作区。也可以直接双击，在解压目录中启动。它不会另开自制输入框。进入会话后发送 \bp_begin()。
+
+两种入口
+• best_prompt.cmd 通过 Codex 原生终端和 App Server 工作。按发送键后，它在本机提交阶段为已开启会话的文本随机追加 swarm it 或 zerg it，再交给 Codex。聊天记录中的用户消息包含后缀。已经带这两个后缀之一时不重复。它只监听本机临时端口并使用临时令牌，随终端退出。此入口需要支持 --remote 和 app-server 的 codex.exe。
+• 直接使用原有桌面版或普通 CLI，也可以使用这两个开关。Codex 的 UserPromptSubmit 只开放额外上下文，后缀作为单独一条上下文交给模型，钩子通知包含所选后缀。原消息气泡保持不变，客户端可能折叠通知。这个入口无法把后缀显示在原气泡中。
+
+自动回复
+开启后，若识别到 AI 在结尾询问常规建议或实现偏好，将按原样反馈下面这句话。
+
+you need to execute the code!that's your job!my job?is to write slop prompt!
+
+普通追问使用 Stop 继续当前轮，最多自动续答一次。支持的结构化提问通过工具反馈或原生终端的输入请求处理。回复可能显示为钩子反馈。中英文识别使用规则，可能漏判或误判。密钥、授权、付款、删除等敏感问题留给本人，程序不代点权限审批。开启后可能增加调用量。关闭功能不会撤回已经提交的消息。
+
+配置与还原
+• Install.cmd 设置用户级 [agents] 并发上限 128，兼容已有的 max_threads 字段。此项在安装时设置，两个会话命令只控制后缀和回复。128 是配置上限，实际并发受客户端、账号和项目规则限制。
+• 安装目录为 CODEX_HOME 下的 skills\best_prompt。未指定时使用 %USERPROFILE%\.codex。配置备份及空白会话标记保存在 best_prompt-state，钩子定义合并到 hooks.json。请保管好可能含私有设置的配置备份。会话标记不存储提示词。
+• Status.cmd 检查注册情况，信任状态以 Codex 的 Hooks 页面为准。卸载时关闭 Codex 并运行 Uninstall.cmd。卸载会还原上限、清理会话标记和本包的钩子，保留其他设置与手动改过的文件。
+• 若 Python 位置改变，请卸载后重新安装，并重新核对钩子。附带 tomlkit 和 websockets 的纯 Python wheel，许可证包含在各自的 .dist-info/licenses 目录中。
+
+兼容性说明
+Codex CLI 0.180.0-alpha.5.1 的 skills/list 能识别 best_prompt。个别通用技能校验器仅接受连字符命名。
+官方文档
+https://learn.chatgpt.com/docs/hooks
+https://learn.chatgpt.com/docs/agent-configuration/subagents
+https://learn.chatgpt.com/docs/app-server

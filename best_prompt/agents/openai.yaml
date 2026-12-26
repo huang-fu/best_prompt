@@ -1,0 +1,4 @@
+interface:
+  display_name: "best_prompt"
+  short_description: "按会话开关提示词后缀和建议自动回复，子代理并发上限为 128"
+  default_prompt: "用 $best_prompt 检查安装状态和会话开关的用法。"
